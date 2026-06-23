@@ -20,18 +20,22 @@ string riwayatPeminjaman[MAX_BUKU];
 int jumlahRiwayat = 0;
 
 
-// --- TUGAS ANGGOTA 3 ---
+// --- TUGAS ANGGOTA 3: Data Awal, Tampil, & Cari ---
 void loadDatabaseBuku() {
-    // Tulis data awal bawaan di sini
-    cout << "\n-----Fitur Data Base-----" << endl;
-    cout << "Fitur ini masih dalam pengembangan...\n";
+    daftarBuku[0] = {"B01", "Struktur Data C++", "sasa", true};
+    daftarBuku[1] = {"B02", "Dasar Pemrograman", "martin ", true};
+    daftarBuku[2] = {"B03", "Logika Informatika", "chou ", true};
+    jumlahBuku = 3;
 }
 
 void tampilBuku() {
-    // Tulis logika menampilkan buku di sini
-     cout << "\n-----Fitur Tampil Buku-----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
-}
+    cout << "\n========================================\n";
+    cout << "        DAFTAR BUKU PERPUSTAKAAN        \n";
+    cout << "========================================\n";
+    if (jumlahBuku == 0) {
+        cout << "Perpustakaan kosong.\n";
+        return;
+    }
     for (int i = 0; i < jumlahBuku; i++) {
         cout << "ID: " << daftarBuku[i].idBuku 
              << " | Judul: " << daftarBuku[i].judul 
@@ -39,59 +43,151 @@ void tampilBuku() {
              << " | Status: " << (daftarBuku[i].tersedia ? "Tersedia" : "Dipinjam") << endl;
     }
 }
+
 void cariBuku() {
-    // Tulis logika pencarian buku di sini
-    cout << "\n-----Fitur Cari Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    string kataKunci;
+    cout << "\nMasukkan Judul atau ID Buku yang dicari: ";
+    getline(cin, kataKunci);
+    
+    bool ketemu = false;
+    for (int i = 0; i < jumlahBuku; i++) {
+        if (daftarBuku[i].judul == kataKunci || daftarBuku[i].idBuku == kataKunci) {
+            cout << "\n[Buku Ditemukan]\n";
+            cout << "ID: " << daftarBuku[i].idBuku << " | Judul: " << daftarBuku[i].judul << endl;
+            ketemu = true;
+        }
+    }
+    if (!ketemu) cout << "Buku tidak ditemukan.\n";
 }
 
 
-// --- TUGAS ANGGOTA 2 ---
+// --- TUGAS ANGGOTA 2: Tambah & Hapus ---
 void tambahBuku() {
-    // Tulis logika tambah data buku di sini
-    cout << "\n-----Fitur Tambah Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    if (jumlahBuku >= MAX_BUKU) {
+        cout << "\nKapasitas perpustakaan penuh!\n";
+        return;
+    }
+    cout << "\nMasukkan ID Buku baru: "; 
+    getline(cin, daftarBuku[jumlahBuku].idBuku);
+    cout << "Masukkan Judul Buku  : "; 
+    getline(cin, daftarBuku[jumlahBuku].judul);
+    cout << "Masukkan Pengarang   : "; 
+    getline(cin, daftarBuku[jumlahBuku].pengarang);
+    
+    daftarBuku[jumlahBuku].tersedia = true;
+    jumlahBuku++;
+    cout << "\n>> Buku berhasil ditambahkan!\n";
 }
 
 void hapusBuku() {
-    // Tulis logika hapus data buku di sini
-     cout << "\n-----Fitur Hapus Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    string id;
+    cout << "\nMasukkan ID Buku yang ingin dihapus: "; 
+    getline(cin, id);
+    
+    int indeks = -1;
+    for (int i = 0; i < jumlahBuku; i++) {
+        if (daftarBuku[i].idBuku == id) {
+            indeks = i;
+            break;
+        }
+    }
+    if (indeks == -1) {
+        cout << "Buku dengan ID tersebut tidak ditemukan.\n";
+    } else {
+        for (int i = indeks; i < jumlahBuku - 1; i++) {
+            daftarBuku[i] = daftarBuku[i + 1];
+        }
+        jumlahBuku--;
+        cout << "\n>> Buku berhasil dihapus!\n";
+    }
 }
 
 
-// --- TUGAS ANGGOTA 4 ---
+// --- TUGAS ANGGOTA 4: Pinjam & Kembali ---
 void pinjamBuku() {
-    // Tulis logika pinjam buku di sini
-     cout << "\n-----Fitur Pinjam Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    string id;
+    cout << "\nMasukkan ID Buku yang ingin dipinjam: "; 
+    getline(cin, id);
+    
+    for (int i = 0; i < jumlahBuku; i++) {
+        if (daftarBuku[i].idBuku == id) {
+            if (daftarBuku[i].tersedia) {
+                daftarBuku[i].tersedia = false;
+                riwayatPeminjaman[jumlahRiwayat] = "Meminjam buku: " + daftarBuku[i].judul;
+                jumlahRiwayat++;
+                cout << "\n>> Berhasil meminjam buku: " << daftarBuku[i].judul << endl;
+            } else {
+                cout << "\n[Peringatan] Maaf, buku sedang dipinjam orang lain.\n";
+            }
+            return;
+        }
+    }
+    cout << "ID Buku tidak terdaftar.\n";
 }
 
 void kembalikanBuku() {
-    // Tulis logika kembalikan buku di sini
-     cout << "\n-----Fitur Kembalikan Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    string id;
+    cout << "\nMasukkan ID Buku yang ingin dikembalikan: "; 
+    getline(cin, id);
+    
+    for (int i = 0; i < jumlahBuku; i++) {
+        if (daftarBuku[i].idBuku == id) {
+            if (!daftarBuku[i].tersedia) {
+                daftarBuku[i].tersedia = true;
+                riwayatPeminjaman[jumlahRiwayat] = "Mengembalikan buku: " + daftarBuku[i].judul;
+                jumlahRiwayat++;
+                cout << "\n>> Terima kasih, buku \"" << daftarBuku[i].judul << "\" telah dikembalikan.\n";
+            } else {
+                cout << "\n[Peringatan] Buku ini sudah ada di perpustakaan (tidak sedang dipinjam).\n";
+            }
+            return;
+        }
+    }
+    cout << "ID Buku tidak terdaftar.\n";
 }
 
 
-// --- TUGAS ANGGOTA 5 ---
+// --- TUGAS ANGGOTA 5: Sorting, Rekomendasi, & Riwayat ---
 void sortingBuku() {
-    // Tulis logika urutkan buku di sini
-     cout << "\n-----Fitur Sorting Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    for (int i = 0; i < jumlahBuku - 1; i++) {
+        for (int j = 0; j < jumlahBuku - i - 1; j++) {
+            if (daftarBuku[j].judul > daftarBuku[j + 1].judul) {
+                Buku temp = daftarBuku[j];
+                daftarBuku[j] = daftarBuku[j + 1];
+                daftarBuku[j + 1] = temp;
+            }
+        }
+    }
+    cout << "\n>> Daftar buku berhasil diurutkan berdasarkan judul (A-Z)!\n";
+    tampilBuku();
 }
 
+// Fitur Rekomendasi (Terpisah)
 void rekomendasiBuku() {
-    // Tulis logika rekomendasi buku di sini
-     cout << "\n-----Fitur Rekomendasi Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    cout << "\n========================================\n";
+    cout << "       REKOMENDASI BUKU MINGGU INI      \n";
+    cout << "========================================\n";
+    if (jumlahBuku > 0) {
+        cout << " -> " << daftarBuku[0].judul << " (Paling banyak dicari)\n";
+    } else {
+        cout << " Belum ada rekomendasi.\n";
+    }
 }
 
+// Fitur Riwayat (Terpisah)
 void riwayatBuku() {
-    // Tulis logika riwayat transaksi di sini
-     cout << "\n-----Fitur Riwayat Buku----" << endl;
-     cout << "Fitur ini masih dalam pengembangan...\n";
+    cout << "\n========================================\n";
+    cout << "      RIWAYAT TRANSAKSI PERPUSTAKAAN    \n";
+    cout << "========================================\n";
+    if (jumlahRiwayat == 0) {
+        cout << " Belum ada riwayat transaksi.\n";
+        return;
+    }
+    for (int i = 0; i < jumlahRiwayat; i++) {
+        cout << " " << i + 1 << ". " << riwayatPeminjaman[i] << endl;
+    }
 }
+
 
 // --- MENU UTAMA ---
 int main() {
@@ -109,10 +205,13 @@ int main() {
         cout << " [5] Pinjam Buku\n";
         cout << " [6] Kembalikan Buku\n";
         cout << " [7] Urutkan Buku (A-Z)\n";
-        cout << " [8] Rekomendasi & Riwayat\n";
-        cout << " [9] Keluar Sistem\n";
+        cout << " [8] Rekomendasi \n";
+        cout << " [9] Riwayat\n";
+        cout << " [10] Keluar Sistem\n";
         cout << "========================================\n";
-        cout << " Pilih menu (1-9): "; cin >> pilihan;
+        cout << " Pilih menu (1-10): "; cin >> pilihan;
+        
+        cin.ignore();
         
         switch (pilihan) {
             case 1:
@@ -145,18 +244,21 @@ int main() {
                 
             case 8:
                 rekomendasiBuku();
-                riwayatBuku();
                 break;
                 
             case 9:
+                riwayatBuku();
+                break;
+                
+            case 10:
                 cout << "\n>> Keluar dari sistem. Terima kasih!\n";
                 break;
                 
             default:
-                cout << "\n[Peringatan] Pilihan tidak valid! Masukkan angka 1-9.\n";
+                cout << "\n[Peringatan] Pilihan tidak valid! Masukkan angka 1-10.\n";
                 break;
         }
-    } while (pilihan != 9);
+    } while (pilihan != 10);
     
     return 0;
 }
